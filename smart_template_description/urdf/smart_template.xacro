@@ -137,6 +137,22 @@
       <mm_to_count>-1574.8031</mm_to_count>
     </joint>
 
+    <!-- Shape-sensing needle: the frame of the needle shape (/needle/state/current_shape, frame_id "needle",
+         from FBGS-ROS2-pipeline). Its origin is the needle hub (arc length s = 0), one needle length behind
+         the tip of the straight needle, which is at the origin of needle_link. Its z axis points along the
+         needle toward the tip (+y of needle_link), x along -x and y along +z of needle_link, as in
+         trajcontrol's smart_needle_interface. The length is "Needle length (mm)" in FBGS-ROS2-pipeline's
+         fbg_shape_pipeline_cpp/config/needle_config.txt: keep the two the same. -->
+    <xacro:if value="${needle_type == 'smartneedle'}">
+      <xacro:property name="smartneedle_length" value="0.196391633064447"/>
+      <link name="needle"/>
+      <joint name="needle_joint" type="fixed">
+        <origin xyz="0 ${-smartneedle_length} 0" rpy="${pi/2} 0 ${pi}"/>
+        <parent link="needle_link"/>
+        <child link="needle"/>
+      </joint>
+    </xacro:if>
+
   </xacro:macro>
 
 </robot>

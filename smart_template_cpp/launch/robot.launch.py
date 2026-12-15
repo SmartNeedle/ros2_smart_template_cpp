@@ -73,8 +73,8 @@ def generate_launch_description():
     )
     arg_controller_spawner_timeout = DeclareLaunchArgument(
         "controller_spawner_timeout",
-        default_value="10",
-        description="Timeout used when spawing controllers"
+        default_value="60",
+        description="Seconds each controller spawner waits for the controller manager (first launches can be slow)"
     )
 
     # Launch Configurations
@@ -131,19 +131,6 @@ def generate_launch_description():
         ],
     )
 
-    tf_world = Node(
-    package='tf2_ros',
-    executable='static_transform_publisher',
-    name='tf_world',
-    output='screen',
-    arguments=[
-            '--x','0','--y','0','--z','0',
-            '--qx','0','--qy','0','--qz','0','--qw','1',
-            '--frame-id','world',
-            '--child-frame-id','base_link',
-            ],
-    )
-
     rviz_node = Node(
         package='rviz2',
         executable='rviz2',
@@ -153,6 +140,7 @@ def generate_launch_description():
         output='screen'
     )
 
+    # world -> base_link: identity until a registration arrives on /world_pose (see world_pose_listener.py)
     world_pose_node = Node(
         package='smart_template_cpp',
         executable='world_pose_listener',
@@ -175,7 +163,6 @@ def generate_launch_description():
 
     # Base nodes
     ld.add_action(robot_state_publisher_node)
-    ld.add_action(tf_world)
     ld.add_action(world_pose_node)
     ld.add_action(rviz_node)
 

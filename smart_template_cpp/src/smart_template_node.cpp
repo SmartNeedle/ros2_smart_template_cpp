@@ -533,6 +533,12 @@ void SmartTemplateNode::execute_goal(
     }
   }
   // Publish result
+  // TODO: Check whether this is really an error. The fields below are filled in
+  // AFTER goal_handle->succeed()/abort()/canceled() was called inside the loop above,
+  // and rclcpp_action copies the result when that call is made. So the client may
+  // receive x/y/z/error/time = 0. The same applies to error_code = 2 in the
+  // abort branch, which is set after abort(result). Observed on mock hardware:
+  // a SUCCEEDED goal returned x: 0.0, y: 0.0, z: 0.0, time: 0.0.
   Eigen::Vector3d current_position = get_position();
   result->x = current_position[0];
   result->y = current_position[1];
